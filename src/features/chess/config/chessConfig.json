@@ -1,0 +1,15 @@
+{
+  "dbName": "sqlite:iapp.db",
+  "sidecarName": "binaries/stockfish",
+  "defaultDepth": 15,
+  "multiPv": 2,
+  "mateScore": 10000,
+  "evaluationThresholds": {
+    "best": 30,
+    "good": 90,
+    "inaccuracy": 200,
+    "mistake": 400
+  },
+  "defaultPlayerUsername": "ToutPourLesChevals",
+  "chessComApiBaseUrl": "https://api.chess.com/pub/player"
+}

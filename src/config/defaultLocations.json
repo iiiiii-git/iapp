@@ -1,0 +1,7 @@
+[
+  { "name": "Disque (C:)", "path": "C:\\", "icon": "drive" },
+  { "name": "Dossier Personnel (~)", "path": "C:\\Users\\XSZD1281", "icon": "home" },
+  { "name": "Bureau", "path": "C:\\Users\\XSZD1281\\Desktop", "icon": "desktop" },
+  { "name": "Documents", "path": "C:\\Users\\XSZD1281\\Documents", "icon": "documents" },
+  { "name": "Téléchargements", "path": "C:\\Users\\XSZD1281\\Downloads", "icon": "downloads" }
+]

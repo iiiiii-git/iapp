@@ -1,0 +1,329 @@
+[
+  {
+    "key": "Escape",
+    "command": "ui.handleEscape",
+    "name": "Fermer la modale / Sortir du mode INSERT",
+    "when": "always"
+  },
+  {
+    "key": [
+      "j",
+      "ArrowDown"
+    ],
+    "command": "nav.down",
+    "name": "Element suivant (j / bas)",
+    "when": "!inputFocused"
+  },
+  {
+    "key": [
+      "k",
+      "ArrowUp"
+    ],
+    "command": "nav.up",
+    "name": "Element precedent (k / haut)",
+    "when": "!inputFocused"
+  },
+  {
+    "key": [
+      "l",
+      "Enter",
+      "ArrowRight"
+    ],
+    "command": "nav.select",
+    "name": "Selectionner / Valider (l / Entree)",
+    "when": "!inputFocused"
+  },
+  {
+    "key": [
+      "h",
+      "ArrowLeft"
+    ],
+    "command": "nav.back",
+    "name": "Retour / Niveau superieur (h / gauche)",
+    "when": "!inputFocused"
+  },
+  {
+    "key": "f",
+    "command": "vimium.hints",
+    "name": "Vimium Link Hints (Clics au clavier)",
+    "when": "!inputFocused"
+  },
+  {
+    "key": [
+      "a",
+      "i"
+    ],
+    "command": "vim.insertOrFocusInput",
+    "name": "Passer en mode INSERT / Cibler un champ texte",
+    "when": "!inputFocused"
+  },
+  {
+    "key": ":",
+    "command": "commandbar.open",
+    "name": "Ouvrir l'invite de commande Vim (:)",
+    "when": "!inputFocused"
+  },
+  {
+    "key": "d",
+    "command": "nav.pageDown",
+    "name": "Demi-page vers le bas",
+    "when": "!inputFocused"
+  },
+  {
+    "key": "u",
+    "command": "nav.pageUp",
+    "name": "Demi-page vers le haut",
+    "when": "!inputFocused"
+  },
+  {
+    "key": "<leader>ff",
+    "command": "picker.open",
+    "name": "Recherche floue / Fichiers & Actions (Telescope)",
+    "when": "!inputFocused"
+  },
+  {
+    "key": "<leader>fb",
+    "command": "picker.buffers",
+    "name": "Lister les onglets ouverts",
+    "when": "!inputFocused"
+  },
+  {
+    "key": "<leader>fc",
+    "command": "picker.commands",
+    "name": "Lister toutes les commandes",
+    "when": "!inputFocused"
+  },
+  {
+    "key": "<leader>tn",
+    "command": "tab.new",
+    "name": "Nouvel onglet (:tabnew)",
+    "when": "!inputFocused"
+  },
+  {
+    "key": "<leader>tc",
+    "command": "tab.close",
+    "name": "Fermer l'onglet actif (:bdelete)",
+    "when": "!inputFocused"
+  },
+  {
+    "key": "<leader>bd",
+    "command": "buffer.delete",
+    "name": "Delete Buffer",
+    "when": "!inputFocused"
+  },
+  {
+    "key": "<leader>bo",
+    "command": "buffer.deleteOthers",
+    "name": "Delete Other Buffers",
+    "when": "!inputFocused"
+  },
+  {
+    "key": "<leader>bb",
+    "command": "buffer.switchOther",
+    "name": "Switch to Other Buffer",
+    "when": "!inputFocused"
+  },
+  {
+    "key": [
+      "L",
+      "Shift+l",
+      "<leader>tl"
+    ],
+    "command": "tab.next",
+    "name": "Onglet suivant (L / :bnext)",
+    "when": "!inputFocused"
+  },
+  {
+    "key": [
+      "H",
+      "Shift+h",
+      "<leader>th"
+    ],
+    "command": "tab.prev",
+    "name": "Onglet precedent (H / :bprev)",
+    "when": "!inputFocused"
+  },
+  {
+    "key": "<leader>do",
+    "command": "doc.openPdf",
+    "name": "Ouvrir un document PDF",
+    "when": "!inputFocused"
+  },
+  {
+    "key": [
+      "<leader>e",
+      "<leader>fe"
+    ],
+    "command": "explorer.open",
+    "name": "Explorateur de Fichiers (Superfile / Yazi)",
+    "when": "!inputFocused"
+  },
+  {
+    "key": [
+      "s",
+      "S"
+    ],
+    "command": "explorer.toggleSidebar",
+    "name": "Afficher Lieux classiques et Favoris (Sidebar)",
+    "when": "!inputFocused"
+  },
+  {
+    "key": "<leader>vm",
+    "command": "markdown.open",
+    "name": "Visualiseur Markdown Dedie",
+    "when": "!inputFocused"
+  },
+  {
+    "key": "<leader>vp",
+    "command": "pdf.open",
+    "name": "Visualiseur PDF Dedie",
+    "when": "!inputFocused"
+  },
+  {
+    "key": "<leader>vd",
+    "command": "doc.openViewer",
+    "name": "Documentation de l'application (:doc)",
+    "when": "!inputFocused"
+  },
+  {
+    "key": "<leader>h",
+    "command": "view.home",
+    "name": "Accueil (:home)",
+    "when": "!inputFocused"
+  },
+  {
+    "key": "<leader>ts",
+    "command": "settings.open",
+    "name": "Paramètres de l'application (:settings)",
+    "when": "!inputFocused"
+  },
+  {
+    "key": "<leader>tt",
+    "command": "theme.open",
+    "name": "Sélecteur de Thèmes (:colorscheme)",
+    "when": "!inputFocused"
+  },
+  {
+    "key": "<leader>wv",
+    "command": "window.splitVertical",
+    "name": "Separer la fenetre en deux (:vsplit)",
+    "when": "!inputFocused"
+  },
+  {
+    "key": "<leader>wc",
+    "command": "window.closeSplit",
+    "name": "Fermer le panneau secondaire (:only)",
+    "when": "!inputFocused"
+  },
+  {
+    "key": "<leader>ww",
+    "command": "window.switchPane",
+    "name": "Changer de panneau actif (Ctrl-w w)",
+    "when": "!inputFocused"
+  },
+  {
+    "key": [
+      "Ctrl+h",
+      "<C-h>",
+      "<leader>wh"
+    ],
+    "command": "nav.paneLeft",
+    "name": "Panneau ou composant gauche (Ctrl+h)",
+    "when": "!inputFocused"
+  },
+  {
+    "key": [
+      "Ctrl+l",
+      "<C-l>",
+      "<leader>wl"
+    ],
+    "command": "nav.paneRight",
+    "name": "Panneau ou composant droit (Ctrl+l)",
+    "when": "!inputFocused"
+  },
+  {
+    "key": [
+      "Ctrl+j",
+      "<C-j>",
+      "<leader>wj"
+    ],
+    "command": "nav.paneDown",
+    "name": "Panneau ou composant bas (Ctrl+j)",
+    "when": "!inputFocused"
+  },
+  {
+    "key": [
+      "Ctrl+k",
+      "<C-k>",
+      "<leader>wk"
+    ],
+    "command": "nav.paneUp",
+    "name": "Panneau ou composant haut (Ctrl+k)",
+    "when": "!inputFocused"
+  },
+  {
+    "key": "<leader>wd",
+    "command": "window.delete",
+    "name": "Delete Window",
+    "when": "!inputFocused"
+  },
+  {
+    "key": [
+      "<leader>&",
+      "<leader>1",
+      "<leader>Shift+&"
+    ],
+    "command": "tab.select1",
+    "name": "Onglet 1 (&)",
+    "when": "!inputFocused"
+  },
+  {
+    "key": [
+      "<leader>é",
+      "<leader>2",
+      "<leader>Shift+é"
+    ],
+    "command": "tab.select2",
+    "name": "Onglet 2 (é)",
+    "when": "!inputFocused"
+  },
+  {
+    "key": [
+      "<leader>\"",
+      "<leader>3",
+      "<leader>Shift+\""
+    ],
+    "command": "tab.select3",
+    "name": "Onglet 3 (\")",
+    "when": "!inputFocused"
+  },
+  {
+    "key": [
+      "<leader>'",
+      "<leader>4",
+      "<leader>Shift+'"
+    ],
+    "command": "tab.select4",
+    "name": "Onglet 4 (')",
+    "when": "!inputFocused"
+  },
+  {
+    "key": [
+      "<leader>(",
+      "<leader>5",
+      "<leader>Shift+("
+    ],
+    "command": "tab.select5",
+    "name": "Onglet 5 (()",
+    "when": "!inputFocused"
+  },
+  {
+    "key": [
+      "<leader>vc",
+      "<leader>ec"
+    ],
+    "command": "chess.open",
+    "name": "Module Echecs et Analyse",
+    "when": "!inputFocused"
+  }
+]

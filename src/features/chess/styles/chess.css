@@ -1,0 +1,427 @@
+.chess-container {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--nvim-bg-dark);
+  color: var(--nvim-fg);
+  padding: 12px;
+  box-sizing: border-box;
+  gap: 12px;
+}
+
+/* Regle generale pour les panneaux et cartes */
+.panel {
+  border: 1px solid var(--nvim-border);
+  border-radius: 4px;
+  background: var(--nvim-bg);
+  overflow: hidden;
+  transition: border-color 0.15s ease;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Mise en surbrillance du composant ou panneau actif */
+.panel.is-focused,
+.panel.active {
+  border-color: var(--accent-blue);
+}
+
+.panel-header {
+  border-bottom: 1px solid var(--nvim-border);
+  border-top-left-radius: 4px;
+  border-top-right-radius: 4px;
+  border-bottom-right-radius: 0;
+  border-bottom-left-radius: 0;
+  padding: 6px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--nvim-comment);
+  background: var(--nvim-bg-dark);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  user-select: none;
+}
+
+.panel.is-focused .panel-header,
+.panel.active .panel-header {
+  color: var(--accent-blue);
+  border-bottom-color: var(--accent-blue);
+}
+
+.panel-body {
+  padding: 10px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+/* Regle pour les onglets et elements a ancrage superieur */
+.tab {
+  border-top-left-radius: 4px;
+  border-top-right-radius: 4px;
+  border-bottom-right-radius: 0;
+  border-bottom-left-radius: 0;
+  border: 1px solid var(--nvim-border);
+  border-bottom: none;
+  background: var(--nvim-bg);
+  color: var(--nvim-fg);
+  padding: 6px 14px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 500;
+  transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tab:hover {
+  border-color: var(--nvim-border-highlight);
+  color: var(--nvim-fg);
+}
+
+.tab.active,
+.tab.is-focused {
+  background: var(--nvim-bg-highlight);
+  border-color: var(--accent-blue);
+  color: var(--accent-blue);
+  font-weight: 700;
+}
+
+/* Regle pour les encadres d'apercu, citations ou callouts lateraux */
+.callout {
+  border-radius: 0 4px 4px 0;
+  border-left: 3px solid var(--accent-blue);
+  border-top: 1px solid var(--nvim-border);
+  border-right: 1px solid var(--nvim-border);
+  border-bottom: 1px solid var(--nvim-border);
+  background: var(--nvim-bg-highlight);
+  padding: 8px 12px;
+}
+
+.callout.callout-success {
+  border-left-color: var(--nvim-green);
+}
+
+.callout.callout-warning {
+  border-left-color: var(--nvim-orange);
+}
+
+.callout.callout-danger {
+  border-left-color: var(--nvim-red);
+}
+
+.callout.callout-cyan {
+  border-left-color: var(--nvim-cyan);
+}
+
+/* Grille multi-panneaux Lazygit pour le Hub */
+.chess-hub-grid {
+  display: grid;
+  grid-template-columns: 260px 1fr 340px;
+  gap: 12px;
+  flex: 1;
+  min-height: 0;
+}
+
+/* Grille multi-panneaux Lazygit pour le Viewer */
+.chess-viewer-grid {
+  display: grid;
+  grid-template-columns: 460px 1fr;
+  gap: 12px;
+  flex: 1;
+  min-height: 0;
+}
+
+.chess-viewer-right-split {
+  display: grid;
+  grid-template-rows: 1fr auto auto;
+  gap: 12px;
+  min-height: 0;
+}
+
+/* Liste de selection Lazygit */
+.lazy-list {
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.lazy-item {
+  display: flex;
+  align-items: center;
+  padding: 6px 10px;
+  font-size: 12px;
+  cursor: pointer;
+  border-left: 2px solid transparent;
+  border-bottom: 1px solid var(--nvim-border);
+  background: var(--nvim-bg);
+  color: var(--nvim-fg);
+  gap: 8px;
+  transition: background 0.1s ease;
+  user-select: none;
+}
+
+.lazy-item:hover {
+  background: var(--nvim-bg-highlight);
+}
+
+.lazy-item.selected {
+  background: var(--nvim-bg-highlight);
+  border-left-color: var(--accent-blue);
+  color: var(--accent-blue);
+  font-weight: 600;
+}
+
+/* Echiquier et barre d'evaluation */
+.chess-board-wrapper {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: 10px;
+  justify-content: center;
+}
+
+.chess-eval-bar {
+  width: 22px;
+  height: 400px;
+  background: var(--nvim-bg-dark);
+  border: 1px solid var(--nvim-border);
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+
+.chess-eval-white {
+  background: var(--nvim-fg);
+  transition: height 0.3s ease;
+  width: 100%;
+}
+
+.chess-eval-black {
+  background: var(--nvim-bg-dark);
+  transition: height 0.3s ease;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.chess-eval-text {
+  font-size: 9px;
+  font-family: monospace;
+  font-weight: bold;
+  padding-bottom: 2px;
+  color: var(--nvim-comment);
+}
+
+/* Barre de controles */
+.chess-controls-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 10px;
+  background: var(--nvim-bg-dark);
+  border: 1px solid var(--nvim-border);
+  border-radius: 4px;
+  padding: 6px;
+}
+
+.chess-ctrl-btn {
+  background: var(--nvim-bg);
+  border: 1px solid var(--nvim-border);
+  border-radius: 4px;
+  color: var(--nvim-fg);
+  padding: 6px 10px;
+  font-size: 13px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.chess-ctrl-btn:hover:not(:disabled) {
+  border-color: var(--accent-blue);
+  color: var(--accent-blue);
+}
+
+.chess-ctrl-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.chess-color-dropdown {
+  position: absolute;
+  bottom: 42px;
+  background: var(--nvim-bg-highlight);
+  border: 1px solid var(--nvim-border);
+  border-radius: 4px;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 20;
+}
+
+.chess-color-item {
+  background: none;
+  border: none;
+  text-align: left;
+  padding: 4px 10px;
+  font-size: 11px;
+  cursor: pointer;
+  border-radius: 2px;
+  font-weight: 600;
+}
+
+.chess-color-item:hover {
+  background: var(--nvim-bg);
+}
+
+/* Tableau Lazygit */
+.chess-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.chess-table th {
+  text-align: left;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--nvim-border);
+  color: var(--nvim-comment);
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--nvim-bg-dark);
+}
+
+.chess-table td {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--nvim-border);
+  color: var(--nvim-fg);
+}
+
+.chess-table tr.selected td {
+  background: var(--nvim-bg-highlight);
+  color: var(--accent-blue);
+  font-weight: 600;
+}
+
+.chess-table tr:hover td {
+  background: var(--nvim-bg-highlight);
+}
+
+/* Champs de saisie */
+.chess-input-field {
+  background: var(--nvim-bg-dark);
+  border: 1px solid var(--nvim-border);
+  border-radius: 4px;
+  color: var(--nvim-fg);
+  padding: 6px 10px;
+  font-size: 12px;
+  width: 100%;
+  box-sizing: border-box;
+  outline: none;
+  font-family: inherit;
+}
+
+.chess-input-field:focus {
+  border-color: var(--accent-blue);
+}
+
+/* Boutons d'action */
+.chess-action-btn {
+  background: var(--nvim-bg);
+  border: 1px solid var(--nvim-border);
+  border-radius: 4px;
+  color: var(--nvim-fg);
+  padding: 4px 10px;
+  font-size: 11px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+}
+
+.chess-action-btn:hover {
+  border-color: var(--accent-blue);
+  color: var(--accent-blue);
+}
+
+.chess-action-btn.btn-primary {
+  background: var(--accent-blue);
+  border-color: var(--accent-blue);
+  color: var(--nvim-bg-dark);
+  font-weight: 700;
+}
+
+.chess-action-btn.btn-danger {
+  border-color: var(--nvim-red);
+  color: var(--nvim-red);
+}
+
+.chess-action-btn.btn-danger:hover {
+  background: var(--nvim-bg-highlight);
+}
+
+/* Badges de qualite */
+.quality-brilliant { color: var(--nvim-magenta); }
+.quality-best { color: var(--nvim-green); }
+.quality-good { color: var(--accent-blue); }
+.quality-inaccuracy { color: var(--nvim-yellow); }
+.quality-mistake { color: var(--nvim-orange); }
+.quality-blunder { color: var(--nvim-red); }
+.quality-inconnu { color: var(--nvim-comment); }
+
+.chess-move-badge {
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  font-family: monospace;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+}
+
+.chess-move-badge:hover {
+  background: var(--nvim-bg-highlight);
+}
+
+.chess-move-badge.selected {
+  border-color: var(--accent-blue);
+  background: var(--nvim-bg-highlight);
+  font-weight: 700;
+}
+
+/* Boutons pour coups de variantes et lignes de test */
+.chess-line-btn {
+  background: var(--nvim-bg);
+  border: 1px solid var(--nvim-border);
+  border-radius: 4px;
+  color: var(--accent-blue);
+  font-family: monospace;
+  font-size: 11px;
+  padding: 2px 7px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  user-select: none;
+}
+
+.chess-line-btn:hover {
+  border-color: var(--accent-blue);
+  background: var(--nvim-bg-highlight);
+  color: var(--nvim-fg);
+}

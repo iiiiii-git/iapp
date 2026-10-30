@@ -1,0 +1,62 @@
+[
+  {
+    "id": "tokyo-night",
+    "name": "Tokyo Night",
+    "bg": "#1a1b26",
+    "bgDark": "#16161e",
+    "bgHighlight": "#24283b",
+    "border": "#292e42",
+    "fg": "#c0caf5",
+    "accent": "#7aa2f7"
+  },
+  {
+    "id": "catppuccin",
+    "name": "Catppuccin Macchiato",
+    "bg": "#24273a",
+    "bgDark": "#1e2030",
+    "bgHighlight": "#363a4f",
+    "border": "#494d64",
+    "fg": "#cad3f5",
+    "accent": "#c6a0f6"
+  },
+  {
+    "id": "nord",
+    "name": "Nord Dark",
+    "bg": "#2e3440",
+    "bgDark": "#242933",
+    "bgHighlight": "#3b4252",
+    "border": "#434c5e",
+    "fg": "#eceff4",
+    "accent": "#88c0d0"
+  },
+  {
+    "id": "gruvbox",
+    "name": "Gruvbox Dark",
+    "bg": "#282828",
+    "bgDark": "#1d2021",
+    "bgHighlight": "#3c3836",
+    "border": "#504945",
+    "fg": "#ebdbb2",
+    "accent": "#fe8019"
+  },
+  {
+    "id": "oled",
+    "name": "OLED Pure Black",
+    "bg": "#000000",
+    "bgDark": "#050505",
+    "bgHighlight": "#121212",
+    "border": "#222222",
+    "fg": "#ffffff",
+    "accent": "#00ffc3"
+  },
+  {
+    "id": "mon-theme",
+    "name": "Mon Thème",
+    "bg": "#1e1e2e",
+    "bgDark": "#181825",
+    "bgHighlight": "#313244",
+    "border": "#45475a",
+    "fg": "#cdd6f4",
+    "accent": "#f38ba8"
+  }
+]
