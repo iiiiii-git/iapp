@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { invoke } from '@tauri-apps/api/core';
 import { useShortcut } from '../../hooks/useShortcut';
+import { NvimCodeEditor } from '../NvimEditor/NvimCodeEditor';
 
 export interface MarkdownViewerProps {
   initialContent?: string;
@@ -133,6 +134,19 @@ export const MarkdownViewer: React.FC<MarkdownViewerProps> = ({
   const handlePrint = () => {
     console.log("LOG_MARKDOWN_PRINT");
     window.print();
+  };
+
+  const handleSaveMarkdown = async () => {
+    if (!currentPath) {
+      console.log("LOG_MARKDOWN_SAVE_NO_PATH");
+      return;
+    }
+    try {
+      console.log(`LOG_MARKDOWN_SAVE_FILE: ${currentPath}`);
+      await invoke('write_file_content', { path: currentPath, content });
+    } catch (err) {
+      console.log(`LOG_MARKDOWN_SAVE_ERROR: ${err}`);
+    }
   };
 
   return (
@@ -310,11 +324,13 @@ export const MarkdownViewer: React.FC<MarkdownViewerProps> = ({
 
           {viewMode === 'source' && (
             <div className="markdown-source-wrapper">
-              <textarea
+              <NvimCodeEditor
                 value={content}
-                onChange={(e) => setContent(e.target.value)}
-                className="markdown-raw-textarea"
-                placeholder="Editez le document..."
+                onChange={setContent}
+                filePath={currentPath || 'document.md'}
+                isActive={isActive}
+                autoFocus={true}
+                onExSave={handleSaveMarkdown}
               />
             </div>
           )}
@@ -322,11 +338,14 @@ export const MarkdownViewer: React.FC<MarkdownViewerProps> = ({
           {viewMode === 'split' && (
             <div className="markdown-split-container">
               <div className="split-pane-half">
-                <div className="split-pane-label">Editeur Markdown</div>
-                <textarea
+                <div className="split-pane-label">Editeur Markdown (Neovim)</div>
+                <NvimCodeEditor
                   value={content}
-                  onChange={(e) => setContent(e.target.value)}
-                  className="markdown-raw-textarea"
+                  onChange={setContent}
+                  filePath={currentPath || 'document.md'}
+                  isActive={isActive}
+                  autoFocus={true}
+                  onExSave={handleSaveMarkdown}
                 />
               </div>
 

@@ -18,6 +18,7 @@ import {
   CheckCircle2,
   Palette,
   Trophy,
+  Cloud,
 } from 'lucide-react';
 import { getKeybindingDisplay } from '../../services/shortcuts';
 import { useShortcut } from '../../hooks/useShortcut';
@@ -29,9 +30,11 @@ interface HomeViewProps {
   onOpenThemePicker?: () => void;
   onOpenDocs?: () => void;
   onOpenExplorer?: () => void;
+  onOpenEditor?: () => void;
   onOpenMarkdown?: () => void;
   onOpenPdf?: () => void;
   onOpenChess?: () => void;
+  onOpenCloud?: () => void;
   onSplitVertical?: () => void;
   isSplitView?: boolean;
   tabs?: TabItem[];
@@ -40,7 +43,7 @@ interface HomeViewProps {
   onNewTab?: () => void;
   currentWorkspace?: WorkspaceInfo;
   currentTheme?: string;
-  vimMode?: 'NORMAL' | 'INSERT';
+  vimMode?: 'NORMAL' | 'INSERT' | 'VISUAL';
   isActive?: boolean;
 }
 
@@ -60,9 +63,11 @@ export const HomeView: React.FC<HomeViewProps> = ({
   onOpenThemePicker,
   onOpenDocs,
   onOpenExplorer,
+  onOpenEditor,
   onOpenMarkdown,
   onOpenPdf,
   onOpenChess,
+  onOpenCloud,
   onSplitVertical,
   isSplitView = false,
   tabs = [],
@@ -88,6 +93,15 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
   const featureCards: FeatureCard[] = [
     {
+      id: 'cloud',
+      title: 'Coffre Cloud Notes',
+      description: 'Notes Markdown, images protegees et synchro hors-ligne via Rust',
+      shortcut: getKeybindingDisplay('cloud.open') || 'Space v o',
+      icon: <Cloud size={16} style={{ color: 'var(--accent-blue)' }} />,
+      category: 'Donnees',
+      action: () => recordAction('Coffre Cloud Notes', onOpenCloud),
+    },
+    {
       id: 'chess',
       title: 'Module Échecs & Analyse',
       description: 'Analyse Stockfish locale, échiquier interactif et parties Chess.com',
@@ -104,6 +118,15 @@ export const HomeView: React.FC<HomeViewProps> = ({
       icon: <FolderGit2 size={16} style={{ color: 'var(--accent-blue)' }} />,
       category: 'Fichiers',
       action: () => recordAction('Explorateur Fichiers', onOpenExplorer),
+    },
+    {
+      id: 'editor',
+      title: 'Editeur Neovim',
+      description: 'Edition de texte et code avec keybinds Vim et commandes Ex',
+      shortcut: getKeybindingDisplay('editor.open') || 'Space v e',
+      icon: <FileText size={16} style={{ color: 'var(--nvim-green)' }} />,
+      category: 'Fichiers',
+      action: () => recordAction('Editeur Neovim', onOpenEditor),
     },
     {
       id: 'markdown',

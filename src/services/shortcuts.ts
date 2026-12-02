@@ -3,8 +3,17 @@ import { Keybind } from '../types';
 
 type CommandCallback = () => void;
 
+export interface ShortcutContextState {
+  cloudActive: boolean;
+  cloudExplorerFocused: boolean;
+}
+
 class ShortcutManager {
   private listeners = new Map<string, Set<CommandCallback>>();
+  private context: ShortcutContextState = {
+    cloudActive: false,
+    cloudExplorerFocused: false,
+  };
 
   subscribe(commandId: string, callback: CommandCallback): () => void {
     if (!this.listeners.has(commandId)) {
@@ -22,6 +31,17 @@ class ShortcutManager {
     if (callbacks) {
       callbacks.forEach((cb) => cb());
     }
+  }
+
+  setContext(patch: Partial<ShortcutContextState>): void {
+    this.context = {
+      ...this.context,
+      ...patch,
+    };
+  }
+
+  getContext(): ShortcutContextState {
+    return this.context;
   }
 }
 

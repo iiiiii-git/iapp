@@ -78,6 +78,7 @@ export const Bufferline: React.FC<BufferlineProps> = ({
               <span className="tab-num">{idx + 1}</span>
               <Globe size={13} style={{ opacity: isActive ? 1 : 0.4 }} />
               <span className="tab-title">{tab.title}</span>
+              {tab.isDirty && <span className="tab-dirty-dot" title="Modifications non enregistrees">*</span>}
               {tabs.length > 1 && tab.closable !== false && (
                 <button
                   onClick={(e) => {

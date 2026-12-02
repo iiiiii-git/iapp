@@ -1,12 +1,13 @@
 import React from 'react';
-import { WorkspaceInfo } from '../types';
+import { WorkspaceInfo, EditorCursorPosition } from '../types';
 import { Folder, GitBranch } from 'lucide-react';
 
 interface StatuslineProps {
   currentUrl: string;
   currentWorkspace?: WorkspaceInfo;
-  mode?: 'NORMAL' | 'INSERT';
+  mode?: 'NORMAL' | 'INSERT' | 'VISUAL';
   lastKeystroke?: string;
+  cursorPos?: EditorCursorPosition;
 }
 
 export const Statusline: React.FC<StatuslineProps> = ({
@@ -14,6 +15,7 @@ export const Statusline: React.FC<StatuslineProps> = ({
   currentWorkspace,
   mode = 'NORMAL',
   lastKeystroke,
+  cursorPos,
 }) => {
   const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
@@ -38,6 +40,11 @@ export const Statusline: React.FC<StatuslineProps> = ({
       </div>
 
       <div className="lualine-section">
+        {cursorPos && (
+          <div className="lualine-branch" style={{ opacity: 0.9 }}>
+            <span>Ln {cursorPos.line}, Col {cursorPos.col}</span>
+          </div>
+        )}
         {lastKeystroke && (
           <div
             className="lualine-keystroke-badge"

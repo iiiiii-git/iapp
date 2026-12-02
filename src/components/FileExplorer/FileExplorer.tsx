@@ -61,6 +61,7 @@ export interface FileExplorerProps {
   initialPath?: string;
   onOpenMarkdown?: (path: string) => void;
   onOpenPdf?: (path: string) => void;
+  onOpenFile?: (path: string) => void;
   isActive?: boolean;
 }
 
@@ -76,6 +77,7 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({
   initialPath = DEFAULT_WORKSPACE_PATH,
   onOpenMarkdown,
   onOpenPdf,
+  onOpenFile,
   isActive = true,
 }) => {
   const [currentPath, setCurrentPath] = useState<string>(() => {
@@ -330,11 +332,14 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({
     if (selectedItem.is_dir) {
       setCurrentPath(selectedItem.path);
     } else {
-      const ext = selectedItem.extension?.toLowerCase();
+      const ext = selectedItem.extension?.toLowerCase() || '';
       if (ext === 'md') {
         if (onOpenMarkdown) onOpenMarkdown(selectedItem.path);
+        else if (onOpenFile) onOpenFile(selectedItem.path);
       } else if (ext === 'pdf') {
         if (onOpenPdf) onOpenPdf(selectedItem.path);
+      } else if (CODE_EXTENSIONS.has(ext) && onOpenFile) {
+        onOpenFile(selectedItem.path);
       }
     }
   };
@@ -906,14 +911,26 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({
               <div className="yazi-md-preview-wrapper">
                 <div className="yazi-preview-actions-bar">
                   <span style={{ fontSize: '11px', color: 'var(--nvim-comment)' }}>{formatSize(selectedItem.size)}</span>
-                  <button
-                    onClick={() => onOpenMarkdown && onOpenMarkdown(selectedItem.path)}
-                    className="doc-mode-btn active"
-                    data-clickable="true"
-                  >
-                    <ExternalLink size={12} />
-                    <span>Open</span>
-                  </button>
+                  <div style={{ display: 'flex', gap: '6px' }}>
+                    {onOpenFile && (
+                      <button
+                        onClick={() => onOpenFile(selectedItem.path)}
+                        className="doc-mode-btn"
+                        data-clickable="true"
+                      >
+                        <FileCode size={12} />
+                        <span>Edit</span>
+                      </button>
+                    )}
+                    <button
+                      onClick={() => onOpenMarkdown && onOpenMarkdown(selectedItem.path)}
+                      className="doc-mode-btn active"
+                      data-clickable="true"
+                    >
+                      <ExternalLink size={12} />
+                      <span>Open</span>
+                    </button>
+                  </div>
                 </div>
                 <div className="yazi-code-preview">
                   <pre>{previewContent}</pre>
@@ -936,8 +953,23 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({
                 </div>
               </div>
             ) : (
-              <div className="yazi-code-preview">
-                <pre>{previewContent || formatSize(selectedItem.size)}</pre>
+              <div className="yazi-md-preview-wrapper">
+                {onOpenFile && CODE_EXTENSIONS.has(selectedItem.extension?.toLowerCase() || '') && (
+                  <div className="yazi-preview-actions-bar">
+                    <span style={{ fontSize: '11px', color: 'var(--nvim-comment)' }}>{formatSize(selectedItem.size)}</span>
+                    <button
+                      onClick={() => onOpenFile(selectedItem.path)}
+                      className="doc-mode-btn active"
+                      data-clickable="true"
+                    >
+                      <FileCode size={12} />
+                      <span>Edit (Nvim)</span>
+                    </button>
+                  </div>
+                )}
+                <div className="yazi-code-preview">
+                  <pre>{previewContent || formatSize(selectedItem.size)}</pre>
+                </div>
               </div>
             )}
           </div>

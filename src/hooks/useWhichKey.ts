@@ -28,7 +28,7 @@ const AZERTY_FALLBACK_MAP: Record<string, string> = {
 };
 
 export function useWhichKey(
-  vimMode: 'NORMAL' | 'INSERT' = 'NORMAL'
+  vimMode: 'NORMAL' | 'INSERT' | 'VISUAL' = 'NORMAL'
 ) {
   const rootWhichKeyMap = useMemo(() => buildWhichKeyTree(defaultKeybindings as any), []);
 
@@ -70,17 +70,27 @@ export function useWhichKey(
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
-      const isPlainInput =
-        target &&
-        (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) ||
-          target.isContentEditable);
+      const isInsideNvimEditor = Boolean(target?.closest('[data-nvim-editor="true"]'));
+      const isEditorPanelInput =
+        isInsideNvimEditor &&
+        Boolean(target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName));
 
-      const inInsertMode = isPlainInput || vimMode === 'INSERT';
+      const isPlainInput =
+        isEditorPanelInput ||
+        (!isInsideNvimEditor &&
+          Boolean(
+            target &&
+              (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) ||
+                target.isContentEditable)
+          ));
+
+      const inInsertMode = isPlainInput || vimMode !== 'NORMAL';
 
       if (e.key === 'Escape') {
         if (isOpen) {
           e.preventDefault();
           e.stopPropagation();
+          e.stopImmediatePropagation();
           closeWhichKey();
           return;
         }
@@ -96,6 +106,7 @@ export function useWhichKey(
           if (!e.ctrlKey && !e.altKey && !e.metaKey && !e.shiftKey) {
             e.preventDefault();
             e.stopPropagation();
+            e.stopImmediatePropagation();
             console.log("LOG_WHICH_KEY_LEADER_ACTIVATED");
             setIsOpen(true);
             setCurrentPath(['<leader>']);
@@ -108,6 +119,7 @@ export function useWhichKey(
       if (isOpen) {
         e.preventDefault();
         e.stopPropagation();
+        e.stopImmediatePropagation();
 
         if (e.key === ' ' || e.code === 'Space') {
           closeWhichKey();

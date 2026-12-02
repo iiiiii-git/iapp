@@ -1,0 +1,9 @@
+{
+  "defaultApiUrl": "https://notes-cloud-tq7nwkuq6a-od.a.run.app",
+  "localDevUrl": "http://127.0.0.1:8080",
+  "settingsStorageKey": "vim_obs_cloud_settings",
+  "defaultAssetsFolder": "images",
+  "defaultNewNoteName": "nouvelle-note.md",
+  "defaultNoteTemplate": "# ",
+  "supportedAssetAccept": ".png,.jpg,.jpeg,.webp,.gif,.svg,.pdf,.mp3,.wav"
+}

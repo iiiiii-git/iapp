@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { TabItem, ThemeId, PickerItem, WorkspaceInfo, Keybind } from './types';
+import React, { useState, useEffect, useRef } from 'react';
+import { TabItem, ThemeId, PickerItem, WorkspaceInfo, Keybind, EditorCursorPosition } from './types';
 import { THEME_PRESETS, DEFAULT_THEME_ID, THEMES_LIST } from './themePresets';
 import { Bufferline } from './components/Bufferline';
 import { Statusline } from './components/Statusline';
@@ -14,7 +14,9 @@ import { DocumentViewerPage } from './components/DocumentViewer/DocumentViewerPa
 import { MarkdownViewer } from './components/MarkdownViewer/MarkdownViewer';
 import { PdfViewer } from './components/PdfViewer/PdfViewer';
 import { FileExplorer } from './components/FileExplorer/FileExplorer';
+import { NvimEditor } from './components/NvimEditor/NvimEditor';
 import { ChessModule } from './features/chess';
+import { CloudModule } from './features/cloud';
 import defaultKeybindings from './config/keybindings.json';
 import { getKeybindingDisplay, shortcutManager } from './services/shortcuts';
 
@@ -22,6 +24,7 @@ import { useGlobalShortcuts } from './hooks/useGlobalShortcuts';
 import { useShortcut } from './hooks/useShortcut';
 import { useWhichKey } from './hooks/useWhichKey';
 import { loadAppSettings, saveAppSettings } from './services/settingsService';
+import { editorBridge } from './services/editorBridge';
 
 const DEFAULT_WORKSPACE: WorkspaceInfo = {
   path: 'C:/dev/template_tauri',
@@ -37,6 +40,7 @@ export const App: React.FC = () => {
     { id: 'tab-4', title: 'Lecteur PDF', url: 'template://pdf' },
     { id: 'tab-5', title: 'Paramètres', url: 'template://settings' },
     { id: 'tab-6', title: 'Échecs', url: 'template://chess' },
+    { id: 'tab-7', title: 'Cloud Notes', url: 'template://cloud' },
   ]);
   const [activeTabId, setActiveTabId] = useState<string>('tab-1');
   const [previousTabId, setPreviousTabId] = useState<string>('tab-1');
@@ -50,7 +54,12 @@ export const App: React.FC = () => {
   const [isTransparent, setIsTransparent] = useState<boolean>(() => loadAppSettings().isTransparent);
   const [opacity, setOpacity] = useState<number>(() => loadAppSettings().opacity);
 
-  const [vimMode, setVimMode] = useState<'NORMAL' | 'INSERT'>('NORMAL');
+  const [vimMode, setVimMode] = useState<'NORMAL' | 'INSERT' | 'VISUAL'>('NORMAL');
+  const editorModesRef = useRef<Record<string, 'NORMAL' | 'INSERT' | 'VISUAL'>>({});
+  const activeTabIdRef = useRef<string>(activeTabId);
+  activeTabIdRef.current = activeTabId;
+  const [cursorPos, setCursorPos] = useState<EditorCursorPosition | undefined>(undefined);
+  const [embedCursorPos, setEmbedCursorPos] = useState<EditorCursorPosition | undefined>(undefined);
   const [lastKeystroke, setLastKeystroke] = useState<string>('');
 
   const [isPickerOpen, setIsPickerOpen] = useState<boolean>(false);
@@ -106,6 +115,19 @@ export const App: React.FC = () => {
   useEffect(() => {
     const handleFocusChange = () => {
       const activeEl = document.activeElement as HTMLElement | null;
+      const isInsideNvimEditor = Boolean(activeEl?.closest('[data-nvim-editor="true"]'));
+      if (isInsideNvimEditor && activeEl) {
+        const isPanelInput = ['INPUT', 'TEXTAREA', 'SELECT'].includes(activeEl.tagName);
+        if (isPanelInput) {
+          setVimMode('INSERT');
+        } else if (activeTab.url.startsWith('template://editor')) {
+          setVimMode(editorModesRef.current[activeTabIdRef.current] || 'NORMAL');
+        } else {
+          setVimMode(editorBridge.getState().mode);
+        }
+        return;
+      }
+
       const isInput =
         activeEl &&
         (activeEl.tagName === 'INPUT' ||
@@ -113,6 +135,7 @@ export const App: React.FC = () => {
           activeEl.tagName === 'SELECT' ||
           activeEl.isContentEditable);
 
+      setEmbedCursorPos(undefined);
       setVimMode(isInput ? 'INSERT' : 'NORMAL');
     };
 
@@ -122,7 +145,28 @@ export const App: React.FC = () => {
       document.removeEventListener('focusin', handleFocusChange);
       document.removeEventListener('focusout', handleFocusChange);
     };
+  }, [activeTab.url]);
+
+  useEffect(() => {
+    return editorBridge.subscribe((state) => {
+      if (state.active) {
+        setVimMode(state.mode);
+        setEmbedCursorPos(state.cursorPos);
+      } else {
+        setEmbedCursorPos(undefined);
+      }
+    });
   }, []);
+
+  useEffect(() => {
+    if (!activeTab.url.startsWith('template://editor')) {
+      setCursorPos(undefined);
+      setEmbedCursorPos(undefined);
+      setVimMode('NORMAL');
+    } else {
+      setVimMode(editorModesRef.current[activeTab.id] || 'NORMAL');
+    }
+  }, [activeTab.id, activeTab.url]);
 
   const {
     isOpen: isWhichKeyOpen,
@@ -151,11 +195,15 @@ export const App: React.FC = () => {
     switchTab(id);
   };
 
-  const handleCloseTab = (id: string) => {
+  const handleCloseTab = (id: string, force: boolean = false) => {
     console.log("LOG_TAB_CLOSED");
     if (tabs.length <= 1) return;
     const target = tabs.find((t) => t.id === id);
     if (target && target.closable === false) return;
+    if (target && target.isDirty && !force) {
+      const confirmed = window.confirm('Des modifications ne sont pas enregistrees. Fermer quand meme ?');
+      if (!confirmed) return;
+    }
     const remaining = tabs.filter((t) => t.id !== id);
     setTabs(remaining);
     if (activeTabId === id) {
@@ -208,6 +256,46 @@ export const App: React.FC = () => {
     openOrSwitchTab('tab-files', 'Explorateur', 'template://files');
   };
 
+  const handleOpenEditor = (filePath?: string) => {
+    console.log(`LOG_APP_OPEN_EDITOR: ${filePath || 'empty'}`);
+    if (filePath) {
+      const existing = tabs.find(
+        (t) => t.url.startsWith('template://editor') && t.filePath === filePath
+      );
+      if (existing) {
+        switchTab(existing.id);
+        return;
+      }
+      const shortName = filePath.split(/[\\/]/).pop() || 'Editeur';
+      const newTab: TabItem = {
+        id: `tab-editor-${Date.now()}`,
+        title: shortName,
+        url: `template://editor?path=${encodeURIComponent(filePath)}`,
+        filePath,
+        isDirty: false,
+      };
+      setPreviousTabId(activeTabId);
+      setTabs((prev) => [...prev, newTab]);
+      setActiveTabId(newTab.id);
+      return;
+    }
+
+    const emptyEditor = tabs.find((t) => t.url === 'template://editor' && !t.filePath);
+    if (emptyEditor) {
+      switchTab(emptyEditor.id);
+      return;
+    }
+    const newTab: TabItem = {
+      id: `tab-editor-${Date.now()}`,
+      title: 'Editeur',
+      url: 'template://editor',
+      isDirty: false,
+    };
+    setPreviousTabId(activeTabId);
+    setTabs((prev) => [...prev, newTab]);
+    setActiveTabId(newTab.id);
+  };
+
   const handleOpenMarkdown = (filePath?: string) => {
     console.log(`LOG_APP_OPEN_MARKDOWN: ${filePath || 'default'}`);
     if (filePath) setSelectedMarkdownPath(filePath);
@@ -223,6 +311,11 @@ export const App: React.FC = () => {
   const handleOpenChess = () => {
     console.log("LOG_APP_OPEN_CHESS");
     openOrSwitchTab('tab-chess', 'Échecs', 'template://chess');
+  };
+
+  const handleOpenCloud = () => {
+    console.log("LOG_APP_OPEN_CLOUD");
+    openOrSwitchTab('tab-cloud', 'Cloud Notes', 'template://cloud');
   };
 
   const handleOpenDocs = () => {
@@ -271,7 +364,7 @@ export const App: React.FC = () => {
 
   const getCommandCategory = (commandId: string): 'command' | 'setting' | 'action' => {
     if (commandId.startsWith('settings.') || commandId.startsWith('theme.')) return 'setting';
-    if (commandId.startsWith('view.') || commandId.startsWith('explorer.') || commandId.startsWith('chess.')) return 'action';
+    if (commandId.startsWith('view.') || commandId.startsWith('explorer.') || commandId.startsWith('editor.') || commandId.startsWith('chess.') || commandId.startsWith('cloud.')) return 'action';
     return 'command';
   };
 
@@ -403,9 +496,11 @@ export const App: React.FC = () => {
   useShortcut('tab.select4', () => tabs[3] && switchTab(tabs[3].id));
   useShortcut('tab.select5', () => tabs[4] && switchTab(tabs[4].id));
   useShortcut('explorer.open', handleOpenExplorer);
+  useShortcut('editor.open', () => handleOpenEditor());
   useShortcut('markdown.open', () => handleOpenMarkdown());
   useShortcut('pdf.open', () => handleOpenPdf());
   useShortcut('chess.open', handleOpenChess);
+  useShortcut('cloud.open', handleOpenCloud);
   useShortcut('doc.openPdf', () => handleOpenPdf());
   useShortcut('doc.openViewer', handleOpenDocs);
 
@@ -480,12 +575,18 @@ export const App: React.FC = () => {
       openOrSwitchTab('tab-home', 'Accueil', 'template://home');
     } else if (clean === ':e' || clean === ':explore' || clean === ':yazi' || clean === ':superfile' || clean === 'e' || clean === 'explore') {
       handleOpenExplorer();
+    } else if (clean === ':edit' || clean === ':nvim' || clean === 'edit' || clean === 'nvim') {
+      handleOpenEditor();
+    } else if (clean === ':w' || clean === 'w') {
+      shortcutManager.trigger('editor.save');
     } else if (clean === ':md' || clean === ':markdown' || clean === 'md' || clean === 'markdown') {
       handleOpenMarkdown();
     } else if (clean === ':pdf' || clean === 'pdf') {
       handleOpenPdf();
     } else if (clean === ':chess' || clean === 'chess') {
       handleOpenChess();
+    } else if (clean === ':cloud' || clean === 'cloud' || clean === ':notes' || clean === 'notes') {
+      handleOpenCloud();
     } else if (clean === ':docs' || clean === ':doc' || clean === 'docs' || clean === 'doc') {
       handleOpenDocs();
     } else if (clean === ':colorscheme' || clean === 'colorscheme' || clean === ':theme' || clean === 'theme') {
@@ -558,8 +659,65 @@ export const App: React.FC = () => {
               isActive={activeTab.url === 'template://files'}
               onOpenMarkdown={handleOpenMarkdown}
               onOpenPdf={handleOpenPdf}
+              onOpenFile={handleOpenEditor}
             />
           </div>
+
+          {tabs
+            .filter((t) => t.url.startsWith('template://editor'))
+            .map((editorTab) => {
+              const isEditorActive = activeTab.id === editorTab.id;
+              return (
+                <div
+                  key={editorTab.id}
+                  style={{
+                    display: isEditorActive ? 'flex' : 'none',
+                    width: '100%',
+                    height: '100%',
+                    flexDirection: 'column',
+                  }}
+                >
+                  <NvimEditor
+                    filePath={editorTab.filePath}
+                    isActive={isEditorActive}
+                    onFilePathChange={(newPath) => {
+                      const shortName = newPath.split(/[\\/]/).pop() || 'Editeur';
+                      setTabs((prev) =>
+                        prev.map((t) =>
+                          t.id === editorTab.id
+                            ? {
+                                ...t,
+                                filePath: newPath,
+                                title: shortName,
+                                url: `template://editor?path=${encodeURIComponent(newPath)}`,
+                              }
+                            : t
+                        )
+                      );
+                    }}
+                    onModeChange={(mode) => {
+                      editorModesRef.current[editorTab.id] = mode;
+                      if (activeTabIdRef.current === editorTab.id) {
+                        setVimMode(mode);
+                      }
+                    }}
+                    onCursorChange={(pos) => {
+                      if (activeTabId === editorTab.id) {
+                        setCursorPos(pos);
+                      }
+                    }}
+                    onDirtyChange={(dirty) => {
+                      setTabs((prev) =>
+                        prev.map((t) =>
+                          t.id === editorTab.id ? { ...t, isDirty: dirty } : t
+                        )
+                      );
+                    }}
+                    onRequestClose={(force) => handleCloseTab(editorTab.id, force)}
+                  />
+                </div>
+              );
+            })}
 
           <div
             style={{
@@ -601,6 +759,20 @@ export const App: React.FC = () => {
 
           <div
             style={{
+              display: activeTab.url === 'template://cloud' ? 'flex' : 'none',
+              width: '100%',
+              height: '100%',
+              flexDirection: 'column',
+            }}
+          >
+            <CloudModule
+              isActive={activeTab.url === 'template://cloud'}
+              onOpenAppSettings={handleOpenSettings}
+            />
+          </div>
+
+          <div
+            style={{
               display: activeTab.url === 'template://settings' ? 'flex' : 'none',
               width: '100%',
               height: '100%',
@@ -622,10 +794,12 @@ export const App: React.FC = () => {
           {activeTab.url === 'template://docs' ? (
             <DocumentViewerPage />
           ) : activeTab.url !== 'template://files' &&
+            !activeTab.url.startsWith('template://editor') &&
             activeTab.url !== 'template://pdf' &&
             activeTab.url !== 'template://markdown' &&
             activeTab.url !== 'template://settings' &&
-            activeTab.url !== 'template://chess' ? (
+            activeTab.url !== 'template://chess' &&
+            activeTab.url !== 'template://cloud' ? (
             <HomeView
               isActive={activeTab.url === 'template://home' || activeTab.url.startsWith('template://page-')}
               onOpenPicker={() => openPickerWithItems('snacks.picker', buildStandardPickerItems())}
@@ -641,9 +815,11 @@ export const App: React.FC = () => {
               currentTheme={currentTheme}
               vimMode={vimMode}
               onOpenExplorer={handleOpenExplorer}
+              onOpenEditor={() => handleOpenEditor()}
               onOpenMarkdown={() => handleOpenMarkdown()}
               onOpenPdf={() => handleOpenPdf()}
               onOpenChess={handleOpenChess}
+              onOpenCloud={handleOpenCloud}
             />
           ) : null}
         </div>
@@ -690,6 +866,7 @@ export const App: React.FC = () => {
         currentWorkspace={DEFAULT_WORKSPACE}
         mode={vimMode}
         lastKeystroke={lastKeystroke}
+        cursorPos={activeTab.url.startsWith('template://editor') ? cursorPos : embedCursorPos}
       />
 
       <WhichKey

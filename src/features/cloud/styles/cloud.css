@@ -1,0 +1,657 @@
+/* Styles du coffre Cloud Notes / Images conformes au style Lazygit */
+
+.cloud-container {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 12px;
+  box-sizing: border-box;
+  background-color: var(--nvim-bg-dark);
+  color: var(--nvim-fg);
+  overflow: hidden;
+}
+
+.cloud-grid-two-panes {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 12px;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.panel {
+  border: 1px solid var(--nvim-border);
+  border-radius: 4px;
+  background: var(--nvim-bg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: border-color 0.15s ease;
+}
+
+.panel.is-focused,
+.panel.active {
+  border-color: var(--accent-blue);
+}
+
+.tab {
+  border-top-left-radius: 4px;
+  border-top-right-radius: 4px;
+  border-bottom-right-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.callout {
+  border-radius: 0 4px 4px 0;
+}
+
+.cloud-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.cloud-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border: 1px solid var(--nvim-border);
+  border-radius: 3px;
+  background: var(--nvim-bg);
+  color: var(--nvim-fg);
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+
+.cloud-icon-btn:hover,
+.cloud-icon-btn.is-active-btn {
+  border-color: var(--accent-blue);
+  color: var(--accent-blue);
+}
+
+.cloud-tabs-row {
+  display: flex;
+  gap: 4px;
+  padding: 8px 8px 0;
+  border-bottom: 1px solid var(--nvim-border);
+  background: var(--nvim-bg-dark);
+}
+
+.cloud-tab-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 8px;
+  background: var(--nvim-bg);
+  color: var(--nvim-fg);
+  border: 1px solid var(--nvim-border);
+  border-bottom: none;
+  font-size: 11px;
+  font-family: inherit;
+  cursor: pointer;
+  opacity: 0.75;
+}
+
+.cloud-tab-btn.active,
+.cloud-tab-btn.is-focused {
+  background: var(--nvim-bg-highlight);
+  border-color: var(--accent-blue);
+  color: var(--accent-blue);
+  font-weight: 700;
+  opacity: 1;
+}
+
+.cloud-search-box {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--nvim-border);
+  background: var(--nvim-bg-dark);
+}
+
+.cloud-search-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--nvim-fg);
+  font-size: 12px;
+  font-family: inherit;
+}
+
+.cloud-tree-action-callout {
+  margin: 8px;
+  padding: 10px;
+  border: 1px solid var(--accent-blue);
+  border-left: 3px solid var(--accent-blue);
+  background: var(--nvim-bg-highlight);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cloud-delete-confirm-box {
+  font-size: 12px;
+}
+
+.cloud-delete-target {
+  font-family: monospace;
+  color: #f7768e;
+  word-break: break-all;
+}
+
+.cloud-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px 8px;
+  background: var(--nvim-bg-dark);
+  border: 1px solid var(--nvim-border);
+  border-radius: 4px;
+  color: var(--nvim-fg);
+  font-size: 12px;
+  font-family: monospace;
+  outline: none;
+}
+
+.cloud-input:focus {
+  border-color: var(--accent-blue);
+}
+
+.cloud-list-body {
+  padding: 6px;
+  overflow-y: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cloud-empty-list {
+  padding: 20px 12px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--nvim-comment);
+}
+
+.cloud-list-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+
+.cloud-list-item:hover,
+.cloud-list-item.is-cursor {
+  background: var(--nvim-bg-highlight);
+  border-color: var(--accent-blue);
+}
+
+.cloud-list-item.is-open {
+  border-left: 3px solid var(--accent-blue);
+  background: var(--nvim-bg-highlight);
+}
+
+.cloud-item-cursor {
+  width: 10px;
+  color: var(--accent-blue);
+  font-weight: 800;
+  font-size: 11px;
+  flex-shrink: 0;
+}
+
+.cloud-item-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.cloud-item-name {
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cloud-item-sub {
+  font-size: 10px;
+  color: var(--nvim-comment);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cloud-explorer-footer {
+  padding: 6px 10px;
+  border-top: 1px solid var(--nvim-border);
+  background: var(--nvim-bg-dark);
+  font-size: 10px;
+  color: var(--nvim-comment);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cloud-active-path {
+  font-size: 12px;
+  font-family: monospace;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--nvim-fg);
+}
+
+.cloud-badge {
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.cloud-badge-ok {
+  background: rgba(158, 206, 106, 0.14);
+  color: var(--nvim-green);
+  border: 1px solid var(--nvim-green);
+}
+
+.cloud-badge-warn {
+  background: rgba(255, 158, 100, 0.16);
+  color: var(--nvim-orange);
+  border: 1px solid var(--nvim-orange);
+}
+
+.cloud-badge-muted {
+  background: var(--nvim-bg-highlight);
+  color: var(--nvim-comment);
+  border: 1px solid var(--nvim-border);
+}
+
+.cloud-toolbar-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cloud-mode-switch {
+  display: flex;
+  border: 1px solid var(--nvim-border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.cloud-mode-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border: none;
+  background: var(--nvim-bg);
+  color: var(--nvim-fg);
+  font-size: 11px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.cloud-mode-btn.active {
+  background: var(--accent-blue);
+  color: #000000;
+  font-weight: 700;
+}
+
+.cloud-primary-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  background: var(--accent-blue);
+  color: #000000;
+  border: 1px solid var(--accent-blue);
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.cloud-primary-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.cloud-secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  background: var(--nvim-bg-dark);
+  color: var(--nvim-fg);
+  border: 1px solid var(--nvim-border);
+  border-radius: 4px;
+  font-size: 11px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.cloud-secondary-btn:hover {
+  border-color: var(--accent-blue);
+  color: var(--accent-blue);
+}
+
+.cloud-danger-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  background: rgba(247, 118, 142, 0.12);
+  color: #f7768e;
+  border: 1px solid #f7768e;
+  border-radius: 4px;
+  font-size: 11px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.cloud-callout-error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 10px 0;
+  padding: 8px 10px;
+  border: 1px solid #f7768e;
+  border-left: 3px solid #f7768e;
+  background: rgba(247, 118, 142, 0.1);
+  color: #f7768e;
+  font-size: 12px;
+}
+
+.cloud-callout-warn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 10px 0;
+  padding: 8px 10px;
+  border: 1px solid var(--nvim-orange);
+  border-left: 3px solid var(--nvim-orange);
+  background: rgba(255, 158, 100, 0.1);
+  color: var(--nvim-fg);
+  font-size: 12px;
+}
+
+.cloud-editor-body {
+  padding: 0;
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.cloud-editor-split-wrap {
+  display: flex;
+  flex: 1;
+  height: 100%;
+  overflow: hidden;
+}
+
+.cloud-inline-outline {
+  width: 220px;
+  border-right: 1px solid var(--nvim-border);
+  background: var(--nvim-bg-dark);
+  padding: 10px;
+  overflow-y: auto;
+  flex-shrink: 0;
+}
+
+.cloud-center-placeholder {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--nvim-comment);
+  font-size: 13px;
+}
+
+.cloud-workspace-mode {
+  display: flex;
+  flex: 1;
+  height: 100%;
+  overflow: hidden;
+}
+
+.cloud-workspace-mode.mode-split .cloud-source-column,
+.cloud-workspace-mode.mode-split .cloud-preview-column {
+  width: 50%;
+}
+
+.cloud-workspace-mode.mode-source .cloud-source-column,
+.cloud-workspace-mode.mode-render .cloud-preview-column {
+  width: 100%;
+}
+
+.cloud-source-column {
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--nvim-border);
+  height: 100%;
+}
+
+.cloud-textarea {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  padding: 16px;
+  box-sizing: border-box;
+  border: none;
+  outline: none;
+  resize: none;
+  background: var(--nvim-bg-dark);
+  color: var(--nvim-fg);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.cloud-preview-column {
+  height: 100%;
+  overflow-y: auto;
+  padding: 18px 22px;
+  box-sizing: border-box;
+}
+
+.cloud-markdown-img {
+  max-width: 100%;
+  border-radius: 4px;
+  border: 1px solid var(--nvim-border);
+  margin: 8px 0;
+}
+
+.cloud-image-loading,
+.cloud-image-fallback {
+  display: inline-block;
+  padding: 6px 10px;
+  border: 1px solid var(--nvim-border);
+  border-radius: 4px;
+  background: var(--nvim-bg-dark);
+  color: var(--nvim-comment);
+  font-size: 11px;
+}
+
+.cloud-asset-viewer {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 16px;
+  gap: 12px;
+  overflow: hidden;
+}
+
+.cloud-asset-preview-frame {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--nvim-bg-dark);
+  border: 1px solid var(--nvim-border);
+  border-radius: 4px;
+  overflow: auto;
+  padding: 16px;
+}
+
+.cloud-asset-actions-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cloud-snippet-code {
+  flex: 1;
+  padding: 6px 10px;
+  background: var(--nvim-bg-dark);
+  border: 1px solid var(--nvim-border);
+  border-radius: 4px;
+  font-size: 11px;
+  color: var(--accent-blue);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cloud-status-callout {
+  border: 1px solid var(--nvim-border);
+  border-left: 3px solid var(--accent-blue);
+  background: var(--nvim-bg-highlight);
+  padding: 10px;
+  font-size: 12px;
+}
+
+.cloud-status-sub {
+  font-size: 11px;
+  color: var(--nvim-comment);
+  margin-top: 4px;
+  word-break: break-word;
+}
+
+.cloud-section-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--nvim-comment);
+  font-weight: 700;
+}
+
+.cloud-field-label {
+  font-size: 11px;
+  color: var(--nvim-fg);
+  opacity: 0.85;
+}
+
+.cloud-link-btn {
+  background: transparent;
+  border: none;
+  color: var(--accent-blue);
+  font-size: 11px;
+  cursor: pointer;
+  text-align: left;
+  padding: 4px 0;
+  font-family: inherit;
+}
+
+.cloud-outline-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 6px;
+}
+
+.cloud-outline-item {
+  background: transparent;
+  border: none;
+  color: var(--nvim-fg);
+  text-align: left;
+  font-size: 11px;
+  font-family: inherit;
+  cursor: pointer;
+  padding: 3px 6px;
+  border-radius: 3px;
+}
+
+.cloud-outline-item:hover {
+  background: var(--nvim-bg-highlight);
+  color: var(--accent-blue);
+}
+
+.cloud-outline-item.level-2 {
+  padding-left: 14px;
+  opacity: 0.9;
+}
+
+.cloud-outline-item.level-3 {
+  padding-left: 22px;
+  opacity: 0.8;
+}
+
+/* Popup modale des Parametres Cloud */
+
+.cloud-modal-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.68);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+  padding: 20px;
+}
+
+.cloud-modal-box {
+  width: 100%;
+  max-width: 520px;
+  background: var(--nvim-bg);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
+}
+
+.cloud-modal-body {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cloud-modal-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cloud-modal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 6px;
+  border-top: 1px solid var(--nvim-border);
+}
+
+.cloud-spin {
+  animation: cloudSpin 1s linear infinite;
+}
+
+@keyframes cloudSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}

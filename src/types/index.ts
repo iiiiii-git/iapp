@@ -1,4 +1,4 @@
-export type VimMode = 'NORMAL' | 'INSERT' | 'COMMAND' | 'HINT';
+export type VimMode = 'NORMAL' | 'INSERT' | 'VISUAL' | 'COMMAND' | 'HINT';
 
 export type ThemeId = string;
 
@@ -19,6 +19,13 @@ export interface TabItem {
   url: string;
   icon?: string;
   closable?: boolean;
+  filePath?: string;
+  isDirty?: boolean;
+}
+
+export interface EditorCursorPosition {
+  line: number;
+  col: number;
 }
 
 export interface PickerItem {

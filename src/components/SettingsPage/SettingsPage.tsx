@@ -12,11 +12,20 @@ import {
   ExternalLink,
   ShieldCheck,
   Terminal,
+  Cloud,
+  RefreshCw,
 } from 'lucide-react';
 import { ThemeId, Keybind } from '../../types';
 import { THEMES_LIST } from '../../themePresets';
 import defaultKeybindings from '../../config/keybindings.json';
 import { useShortcut } from '../../hooks/useShortcut';
+import cloudConfig from '../../features/cloud/config/cloudConfig.json';
+import {
+  checkCloudHealth,
+  loadCloudSettings,
+  saveCloudSettings,
+  syncCloudVault,
+} from '../../features/cloud/services/cloudService';
 
 export interface SettingsPageProps {
   currentTheme: ThemeId;
@@ -29,7 +38,7 @@ export interface SettingsPageProps {
   isActive?: boolean;
 }
 
-type SettingsSection = 'general' | 'appearance' | 'explorer' | 'keybindings' | 'system';
+type SettingsSection = 'general' | 'appearance' | 'explorer' | 'cloud' | 'keybindings' | 'system';
 
 export const SettingsPage: React.FC<SettingsPageProps> = ({
   currentTheme,
@@ -41,10 +50,14 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
   onOpenThemePicker,
   isActive = true,
 }) => {
-  const SECTIONS: SettingsSection[] = ['appearance', 'general', 'explorer', 'keybindings', 'system'];
+  const SECTIONS: SettingsSection[] = ['appearance', 'general', 'explorer', 'cloud', 'keybindings', 'system'];
   const [activeSection, setActiveSection] = useState<SettingsSection>('appearance');
   const [sidebarFocused, setSidebarFocused] = useState<boolean>(true);
   const [keybindSearch, setKeybindSearch] = useState<string>('');
+  const [cloudUrl, setCloudUrl] = useState<string>(() => loadCloudSettings().apiUrl);
+  const [cloudToken, setCloudToken] = useState<string>(() => loadCloudSettings().token);
+  const [cloudTestStatus, setCloudTestStatus] = useState<string>('');
+  const [isTestingCloud, setIsTestingCloud] = useState<boolean>(false);
   const mainRef = useRef<HTMLElement>(null);
 
   useShortcut('nav.paneLeft', () => {
@@ -203,6 +216,21 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
             )}
             <FolderOpen size={14} />
             <span>Explorateur de Fichiers</span>
+          </button>
+
+          <button
+            onClick={() => {
+              console.log("LOG_SETTINGS_NAV_CLOUD");
+              setActiveSection('cloud');
+            }}
+            className={`settings-nav-item ${activeSection === 'cloud' ? 'active' : ''}`}
+            data-clickable="true"
+          >
+            {sidebarFocused && activeSection === 'cloud' && (
+              <span style={{ color: 'var(--accent-blue)', fontWeight: 800, marginRight: '2px' }}>❯</span>
+            )}
+            <Cloud size={14} />
+            <span>Cloud Notes & Images</span>
           </button>
 
           <button
@@ -421,6 +449,133 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                   <span className="settings-row-desc">Inspection automatique des fichiers binaires et images dans la colonne aperçu.</span>
                 </div>
                 <span className="settings-badge" style={{ color: 'var(--nvim-green)' }}>Intégré</span>
+              </div>
+            </div>
+          </>
+        )}
+
+        {activeSection === 'cloud' && (
+          <>
+            <div className="settings-section-header">
+              <h2 className="settings-section-title">Cloud Storage (Notes .md & Images)</h2>
+              <p className="settings-section-desc">
+                Connexion directe via reqwest Rust sans CORS/CSP avec synchronisation locale hors-ligne.
+              </p>
+            </div>
+
+            <div className="settings-card">
+              <div className="settings-row">
+                <div className="settings-row-label" style={{ flex: 1, marginRight: '16px' }}>
+                  <span className="settings-row-title">URL de l'API Cloud</span>
+                  <span className="settings-row-desc">Serveur Cloud Run ou serveur FastAPI local.</span>
+                </div>
+                <input
+                  type="text"
+                  value={cloudUrl}
+                  onChange={(e) => setCloudUrl(e.target.value)}
+                  placeholder={cloudConfig.defaultApiUrl}
+                  style={{
+                    width: '300px',
+                    background: 'var(--nvim-bg-dark)',
+                    border: '1px solid var(--nvim-border)',
+                    borderRadius: '4px',
+                    padding: '6px 10px',
+                    color: 'var(--nvim-fg)',
+                    fontFamily: 'monospace',
+                    fontSize: '12px',
+                  }}
+                />
+              </div>
+
+              <div className="settings-row">
+                <div className="settings-row-label" style={{ flex: 1, marginRight: '16px' }}>
+                  <span className="settings-row-title">Token Bearer (NOTES_API_TOKEN)</span>
+                  <span className="settings-row-desc">Jeton secret transmis dans Authorization Bearer par Rust.</span>
+                </div>
+                <input
+                  type="password"
+                  value={cloudToken}
+                  onChange={(e) => setCloudToken(e.target.value)}
+                  placeholder="Entrez votre token..."
+                  style={{
+                    width: '300px',
+                    background: 'var(--nvim-bg-dark)',
+                    border: '1px solid var(--nvim-border)',
+                    borderRadius: '4px',
+                    padding: '6px 10px',
+                    color: 'var(--nvim-fg)',
+                    fontFamily: 'monospace',
+                    fontSize: '12px',
+                  }}
+                />
+              </div>
+
+              <div className="settings-row">
+                <div className="settings-row-label">
+                  <span className="settings-row-title">Validation et Synchronisation</span>
+                  <span className="settings-row-desc">
+                    {cloudTestStatus || 'Enregistrez vos identifiants puis testez ou synchronisez le coffre.'}
+                  </span>
+                </div>
+                <div style={{ display: 'flex', gap: '8px' }}>
+                  <button
+                    onClick={async () => {
+                      console.log("LOG_SETTINGS_CLOUD_TEST");
+                      setIsTestingCloud(true);
+                      const saved = saveCloudSettings({
+                        apiUrl: cloudUrl.trim() || cloudConfig.defaultApiUrl,
+                        token: cloudToken.trim(),
+                      });
+                      try {
+                        const res = await checkCloudHealth(saved.apiUrl, saved.token);
+                        if (!res.online) {
+                          setCloudTestStatus(`Hors-ligne (cache: ${res.cache_dir})`);
+                        } else if (!res.token_valid) {
+                          setCloudTestStatus(`Serveur joignable (${res.storage_backend}) mais token invalide`);
+                        } else {
+                          setCloudTestStatus(`Connecte (${res.storage_backend}) - Token valide`);
+                        }
+                      } catch (err) {
+                        setCloudTestStatus(`Erreur : ${String(err)}`);
+                      } finally {
+                        setIsTestingCloud(false);
+                      }
+                    }}
+                    className="pdf-top-btn"
+                    disabled={isTestingCloud}
+                    data-clickable="true"
+                  >
+                    <Check size={12} />
+                    <span>Enregistrer & Tester</span>
+                  </button>
+
+                  <button
+                    onClick={async () => {
+                      console.log("LOG_SETTINGS_CLOUD_SYNC");
+                      setIsTestingCloud(true);
+                      const saved = saveCloudSettings({
+                        apiUrl: cloudUrl.trim() || cloudConfig.defaultApiUrl,
+                        token: cloudToken.trim(),
+                      });
+                      try {
+                        const sync = await syncCloudVault(saved.apiUrl, saved.token);
+                        setCloudTestStatus(
+                          `Synchro terminee : ${sync.synced_notes}/${sync.total_notes} notes, ${sync.synced_assets}/${sync.total_assets} images`
+                        );
+                      } catch (err) {
+                        setCloudTestStatus(`Erreur synchro : ${String(err)}`);
+                      } finally {
+                        setIsTestingCloud(false);
+                      }
+                    }}
+                    className="pdf-btn-ghost"
+                    disabled={isTestingCloud}
+                    data-clickable="true"
+                  >
+                    <RefreshCw size={12} />
+                    <span>Synchroniser</span>
+                  </button>
+                </div>
               </div>
             </div>
           </>

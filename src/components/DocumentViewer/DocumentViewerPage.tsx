@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 import { useShortcut } from '../../hooks/useShortcut';
 import { convertFileSrc } from '@tauri-apps/api/core';
+import { NvimCodeEditor } from '../NvimEditor/NvimCodeEditor';
 
 const SAMPLE_MARKDOWN = `# Architecture Frontend Vim-Like & Spécifications
 
@@ -530,14 +531,15 @@ export const DocumentViewerPage: React.FC = () => {
             </div>
           )}
 
-          {/* Mode Source Brut */}
+          {/* Mode Source Brut (Neovim) */}
           {activeViewMode === 'source' && (
             <div className="markdown-source-wrapper">
-              <textarea
+              <NvimCodeEditor
                 value={markdownContent}
-                onChange={(e) => setMarkdownContent(e.target.value)}
-                className="markdown-raw-textarea"
-                placeholder="Editez votre document en temps reel..."
+                onChange={setMarkdownContent}
+                filePath="README.md"
+                isActive={true}
+                autoFocus={true}
               />
             </div>
           )}
@@ -546,11 +548,13 @@ export const DocumentViewerPage: React.FC = () => {
           {activeViewMode === 'split' && (
             <div className="markdown-split-container">
               <div className="split-pane-half">
-                <div className="split-pane-label">Editeur Markdown</div>
-                <textarea
+                <div className="split-pane-label">Editeur Markdown (Neovim)</div>
+                <NvimCodeEditor
                   value={markdownContent}
-                  onChange={(e) => setMarkdownContent(e.target.value)}
-                  className="markdown-raw-textarea"
+                  onChange={setMarkdownContent}
+                  filePath="README.md"
+                  isActive={true}
+                  autoFocus={true}
                 />
               </div>
 

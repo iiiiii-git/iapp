@@ -1,3 +1,5 @@
+mod cloud_storage;
+
 use base64::prelude::*;
 use std::fs;
 
@@ -33,6 +35,12 @@ fn greet(name: &str) -> String {
 fn read_file_content(path: String) -> Result<String, String> {
     fs::read_to_string(&path)
         .map_err(|e| format!("Impossible de lire le fichier '{}': {}", path, e))
+}
+
+#[tauri::command]
+fn write_file_content(path: String, content: String) -> Result<(), String> {
+    fs::write(&path, &content)
+        .map_err(|e| format!("Impossible d'ecrire le fichier '{}': {}", path, e))
 }
 
 #[tauri::command]
@@ -260,17 +268,31 @@ fn read_image_data(path: String) -> Result<String, String> {
 
 pub fn run() {
     tauri::Builder::default()
+        .manage(cloud_storage::CloudHttpState::new())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_sql::Builder::default().build())
         .invoke_handler(tauri::generate_handler![
             greet,
             read_file_content,
+            write_file_content,
             read_directory,
             get_system_drives,
             get_quick_locations,
             read_binary_preview,
-            read_image_data
+            read_image_data,
+            cloud_storage::cloud_health_check,
+            cloud_storage::cloud_list_notes,
+            cloud_storage::fetch_note,
+            cloud_storage::cloud_save_note,
+            cloud_storage::cloud_delete_note,
+            cloud_storage::cloud_search_notes,
+            cloud_storage::cloud_list_assets,
+            cloud_storage::cloud_fetch_asset,
+            cloud_storage::cloud_upload_asset_bytes,
+            cloud_storage::cloud_delete_asset,
+            cloud_storage::cloud_sync_vault,
+            cloud_storage::cloud_get_cache_info
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
